@@ -1,11 +1,22 @@
-# Kuyo Link-Preview Providers
+# Kuyo link-preview providers
 
-When link previews are enabled, Kuyo rewrites a supported public-post URL so that Discord renders it through the service below. Discord fetches the rewritten address; the service sees the post identifier and any image selection in it, but not the surrounding message text or the author's Discord ID.
+Updated December 18, 2026
+
+[Privacy Policy](PRIVACY.md) · [Terms of Service](TERMS.md)
+
+Kuyo can replace a message containing supported public links with a Discord webhook message. This feature is on by default. Server managers can disable it in the settings website. To skip conversion for a link, put it in angle brackets or prefix it with `!`.
+
+**Adult content can appear in any channel with previews enabled.** Kuyo does not enforce age restrictions on Pixiv, BOOTH or Steam Workshop previews. Disable this feature if the server audience is unsuitable.
+
+## What the services receive
+
+Discord can fetch a rewritten link, embedded media or the original address to display a preview. The receiving service can see the public address or parts of it, such as a site username, post ID, media selection or language. Kuyo does not forward surrounding chat text or the sender’s Discord ID to preview providers. Providers may retrieve and cache public content.
+
+## Supported sites
 
 | Site | Preview service |
 | --- | --- |
-| Twitter/X | fxtwitter.com; vxtwitter.com for GIF posts; g.fxtwitter.com for media the preview cannot hold |
-| e621 | The operator's own relay, which attaches the media to the Discord message |
+| Twitter/X | fxtwitter.com, vxtwitter.com for GIFs and photo galleries with more than four items, g.fxtwitter.com for additional media |
 | Instagram | oginstagram.com |
 | Reddit | fxddit.com |
 | TikTok | tnktok.com |
@@ -15,7 +26,7 @@ When link previews are enabled, Kuyo rewrites a supported public-post URL so tha
 | Mastodon | fxmas.to |
 | Truth Social | fxtruthsocial.com |
 | Tumblr | tpmblr.com |
-| Pixiv | www.phixiv.net; multi-page works are drawn by Kuyo from pixiv.net and phixiv data. Works pixiv rates R-18 or R-18G, or whose rating cannot be read, are previewed only in age-restricted channels and otherwise left as posted |
+| Pixiv | www.phixiv.net and galleries assembled by Kuyo |
 | DeviantArt | fixdeviantart.com |
 | Fur Affinity | xfuraffinity.net |
 | Newgrounds | fixnewgrounds.com |
@@ -28,9 +39,14 @@ When link previews are enabled, Kuyo rewrites a supported public-post URL so tha
 | eBay | fxebay.com |
 | Kick Clips | clkick.com |
 | AliExpress | ali.tdy.app |
-| BOOTH | No rewriting; extra product photos are linked from booth.pximg.net |
-| Steam Workshop | No rewriting; Kuyo draws a card from Steam's public data and images.steamusercontent.com, or leaves the link to Steam's own preview |
+| BOOTH | Original URL and extra product photos from booth.pximg.net |
+| Steam Workshop | Kuyo draws a card from Steam's public data and images.steamusercontent.com, or leaves the link to Steam's own preview |
 
-To choose the address, Kuyo itself makes one lookup per post for some sites, sending only the post identifier: api.fxtwitter.com for X, pixiv.net and www.phixiv.net for Pixiv, booth.pm for BOOTH, and api.steampowered.com and store.steampowered.com for Steam Workshop. It does not download media for any site except e621. Adult e621 media, adult BOOTH product photos, and age-restricted pixiv works are previewed only in channels marked age-restricted, unless the operator has configured an installation whose servers are all for adults.
+## Lookups made by Kuyo
 
-Steam store links and short links are left as posted, except TikTok share links, whose short code is passed to tnktok.com without Kuyo following the redirect.
+- **X.** Kuyo queries `api.fxtwitter.com` with the status ID to check media, language and linked content. A rewritten address can include a translation language or a selected media item.
+- **Pixiv.** Kuyo requests illustration details from `www.pixiv.net` and page information from `www.phixiv.net`. A multi-page post can use a gallery or extra page links.
+- **BOOTH.** Kuyo requests the product page from `booth.pm` using its item ID and can include extra image links from `booth.pximg.net`.
+- **Steam Workshop.** Kuyo requests item or collection details from `api.steampowered.com` and may look up the game by app ID at `store.steampowered.com`. Cards can display images from `images.steamusercontent.com`.
+
+Steam store links keep their original addresses. Kuyo sends supported TikTok short codes to `tnktok.com` in the rewritten URL without following the short link itself. A supported link does not guarantee a working preview.
